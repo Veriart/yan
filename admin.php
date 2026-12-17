@@ -652,6 +652,9 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
               display: ["Playfair Display", "serif"],
               body: ["Poppins", "sans-serif"],
             },
+            fontSize: {
+              xxs: ["10px", "14px"],
+            },
           },
         },
       };
@@ -661,46 +664,49 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
       .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
       .custom-scrollbar::-webkit-scrollbar-track { background: rgba(11,11,11,0.5); }
       .custom-scrollbar::-webkit-scrollbar-thumb { background: #D4AF37; border-radius: 3px; }
+      .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+      .no-scrollbar::-webkit-scrollbar { display: none; }
     </style>
   </head>
-  <body class="min-h-screen flex flex-col selection:bg-secondary selection:text-primary">
+  <body class="min-h-screen flex flex-col selection:bg-secondary selection:text-primary overflow-x-hidden">
 
     <!-- Top Navigation Bar -->
     <header class="border-b border-charcoal bg-[#0B0B0B]/90 sticky top-0 z-40 backdrop-blur-md">
-      <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <img src="img/metschoo/Metschoo.png" alt="Logo" class="w-9 h-9 object-contain" />
-          <div>
-            <h1 class="font-display font-bold text-softWhite text-base tracking-wide leading-none">Anugerah Yuva Abhipraya Nawasena</h1>
-            <div class="flex items-center gap-2 mt-1 flex-wrap">
-              <span class="text-[9px] uppercase tracking-widest px-2 py-0.5 rounded-full font-bold <?= $isAdmin ? 'bg-secondary/20 text-secondary border border-secondary/40' : 'bg-blue-500/20 text-blue-400 border border-blue-500/40' ?>">
+      <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2.5 sm:gap-4">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <img src="img/metschoo/Metschoo.png" alt="Logo" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 object-contain" />
+          <div class="min-w-0 flex-1">
+            <h1 class="font-display font-bold text-softWhite text-sm sm:text-base tracking-wide leading-tight truncate">Anugerah Yuva Abhipraya Nawasena</h1>
+            <div class="flex items-center gap-2 mt-1 min-w-0">
+              <span class="text-[9px] uppercase tracking-widest px-2 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0 <?= $isAdmin ? 'bg-secondary/20 text-secondary border border-secondary/40' : 'bg-blue-500/20 text-blue-400 border border-blue-500/40' ?>">
                 <?= $isAdmin ? 'Administrator' : 'Wali Kelas ' . htmlspecialchars($currentClassroom ?? '') ?>
               </span>
-              <span class="text-[10px] text-gray-400 font-medium">Hai, <strong class="text-softWhite"><?= htmlspecialchars($currentName) ?></strong></span>
+              <span class="hidden sm:inline text-[10px] text-gray-400 font-medium truncate">Hai, <strong class="text-softWhite"><?= htmlspecialchars($currentName) ?></strong></span>
             </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3">
-          <a href="index.php" target="_blank" class="text-xs font-semibold bg-charcoal hover:bg-[#383838] text-softWhite border border-white/10 px-3 py-2 rounded-xl transition-all flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-sm text-secondary">open_in_new</span>
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <a href="index.php" target="_blank" title="Lihat Halaman Undangan" class="text-xs font-semibold bg-charcoal hover:bg-[#383838] text-softWhite border border-white/10 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl transition-all flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-base sm:text-sm text-secondary">open_in_new</span>
             <span class="hidden sm:inline">Lihat Undangan</span>
           </a>
           <?php if ($isAdmin): ?>
-            <a href="checkin.php" class="text-xs font-semibold bg-secondary text-primary px-3.5 py-2 rounded-xl hover:bg-[#E5C76B] transition-colors flex items-center gap-1.5 shadow-md">
+            <a href="checkin.php" class="text-xs font-semibold bg-secondary text-primary px-3 py-2 rounded-xl hover:bg-[#E5C76B] transition-colors flex items-center gap-1.5 shadow-md whitespace-nowrap">
               <span class="material-symbols-outlined text-sm">qr_code_scanner</span>
-              <span>Buka Scanner</span>
+              <span class="sm:hidden">Scanner</span>
+              <span class="hidden sm:inline">Buka Scanner</span>
             </a>
           <?php endif; ?>
-          <a href="admin.php?action=logout" class="text-xs font-semibold text-red-400 hover:text-red-300 bg-red-500/10 border border-red-500/20 px-3 py-2 rounded-xl transition-all flex items-center gap-1">
-            <span class="material-symbols-outlined text-sm">logout</span>
+          <a href="admin.php?action=logout" title="Logout" class="text-xs font-semibold text-red-400 hover:text-red-300 bg-red-500/10 border border-red-500/20 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl transition-all flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-base sm:text-sm">logout</span>
             <span class="hidden sm:inline">Logout</span>
           </a>
         </div>
       </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 py-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
 
       <!-- Notifications -->
       <?php if (!empty($alert)): ?>
@@ -734,24 +740,24 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
 
       <!-- Super Admin Navigation Tabs -->
       <?php if ($isAdmin): ?>
-        <div class="flex items-center gap-2 border-b border-charcoal pb-3 flex-wrap">
-          <a href="admin.php?tab=students" class="px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all <?= $activeTab === 'students' ? 'bg-secondary text-primary shadow-lg' : 'bg-[#181818] text-gray-400 hover:text-softWhite border border-charcoal' ?>">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-charcoal pb-3 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 sm:flex-wrap">
+          <a href="admin.php?tab=students" class="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-all <?= $activeTab === 'students' ? 'bg-secondary text-primary shadow-lg' : 'bg-[#181818] text-gray-400 hover:text-softWhite border border-charcoal' ?>">
             <span class="material-symbols-outlined text-sm">groups</span>
             Data &amp; Undangan Siswa
           </a>
-          <a href="admin.php?tab=walikelas" class="px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all <?= $activeTab === 'walikelas' ? 'bg-secondary text-primary shadow-lg' : 'bg-[#181818] text-gray-400 hover:text-softWhite border border-charcoal' ?>">
+          <a href="admin.php?tab=walikelas" class="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-all <?= $activeTab === 'walikelas' ? 'bg-secondary text-primary shadow-lg' : 'bg-[#181818] text-gray-400 hover:text-softWhite border border-charcoal' ?>">
             <span class="material-symbols-outlined text-sm">manage_accounts</span>
             Kelola Akun Wali Kelas
             <?php if (!empty($walikelasList)): ?>
               <span class="bg-black/30 text-[10px] px-2 py-0.5 rounded-full <?= $activeTab === 'walikelas' ? 'text-primary' : 'text-secondary' ?>"><?= count($walikelasList) ?></span>
             <?php endif; ?>
           </a>
-          <a href="admin.php?tab=galeri" class="px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all <?= $activeTab === 'galeri' ? 'bg-secondary text-primary shadow-lg' : 'bg-[#181818] text-gray-400 hover:text-softWhite border border-charcoal' ?>">
+          <a href="admin.php?tab=galeri" class="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-all <?= $activeTab === 'galeri' ? 'bg-secondary text-primary shadow-lg' : 'bg-[#181818] text-gray-400 hover:text-softWhite border border-charcoal' ?>">
             <span class="material-symbols-outlined text-sm">photo_library</span>
             Galeri Tahun Lalu
             <span class="bg-black/30 text-[10px] px-2 py-0.5 rounded-full <?= $activeTab === 'galeri' ? 'text-primary' : 'text-secondary' ?>"><?= count($galleryItems) ?></span>
           </a>
-          <a href="admin.php?tab=pengaturan" class="px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all <?= $activeTab === 'pengaturan' ? 'bg-secondary text-primary shadow-lg' : 'bg-[#181818] text-gray-400 hover:text-softWhite border border-charcoal' ?>">
+          <a href="admin.php?tab=pengaturan" class="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-all <?= $activeTab === 'pengaturan' ? 'bg-secondary text-primary shadow-lg' : 'bg-[#181818] text-gray-400 hover:text-softWhite border border-charcoal' ?>">
             <span class="material-symbols-outlined text-sm">schedule</span>
             Waktu &amp; Pengaturan
           </a>
@@ -763,7 +769,7 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
         <section class="space-y-6">
 
           <!-- Event Time & Venue Settings Card -->
-          <div class="bg-[#181818] border border-secondary/20 rounded-3xl p-6 shadow-xl">
+          <div class="bg-[#181818] border border-secondary/20 rounded-3xl p-4 sm:p-6 shadow-xl">
             <h3 class="font-display font-semibold text-lg text-softWhite mb-1 flex items-center gap-2 border-b border-charcoal pb-3">
               <span class="material-symbols-outlined text-secondary">event_upcoming</span>
               Pengaturan Waktu Dimulai &amp; Lokasi Acara
@@ -814,7 +820,7 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
               </div>
 
               <div class="sm:col-span-2 lg:col-span-4 flex justify-end pt-2">
-                <button type="submit" name="save_event_settings" class="bg-secondary text-primary font-bold py-2.5 px-6 rounded-xl text-xs tracking-widest uppercase hover:bg-[#E5C76B] transition-all shadow-md flex items-center gap-2">
+                <button type="submit" name="save_event_settings" class="w-full sm:w-auto justify-center bg-secondary text-primary font-bold py-2.5 px-6 rounded-xl text-xs tracking-widest uppercase hover:bg-[#E5C76B] transition-all shadow-md flex items-center gap-2">
                   <span class="material-symbols-outlined text-sm">save</span>
                   Simpan Waktu Acara
                 </button>
@@ -823,7 +829,7 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
           </div>
 
           <!-- Display Toggle Settings Card -->
-          <div class="bg-[#181818] border border-secondary/20 rounded-3xl p-6 shadow-xl">
+          <div class="bg-[#181818] border border-secondary/20 rounded-3xl p-4 sm:p-6 shadow-xl">
             <h3 class="font-display font-semibold text-lg text-softWhite mb-1 flex items-center gap-2 border-b border-charcoal pb-3">
               <span class="material-symbols-outlined text-secondary">tune</span>
               Pengaturan Tampilan Halaman Utama
@@ -831,7 +837,7 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
             <p class="text-xs text-gray-400 mt-2 mb-6">Atur visibilitas konten yang ditampilkan kepada tamu di halaman undangan.</p>
 
             <!-- Toggle: Kesan & Pesan -->
-            <div class="flex items-center justify-between gap-4 bg-[#0B0B0B] border border-charcoal rounded-2xl p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0B0B0B] border border-charcoal rounded-2xl p-4 sm:p-5">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-charcoal border border-secondary/25 flex items-center justify-center shrink-0">
                   <span class="material-symbols-outlined text-secondary text-xl">format_quote</span>
@@ -868,7 +874,7 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
         <section class="space-y-6">
 
           <!-- Upload New Gallery Photo Form -->
-          <div class="bg-[#181818] border border-secondary/20 rounded-3xl p-6 shadow-xl">
+          <div class="bg-[#181818] border border-secondary/20 rounded-3xl p-4 sm:p-6 shadow-xl">
             <h3 class="font-display font-semibold text-lg text-softWhite mb-1 flex items-center gap-2 border-b border-charcoal pb-3">
               <span class="material-symbols-outlined text-secondary">add_photo_alternate</span>
               Tambah Foto Galeri Tahun Lalu
@@ -914,7 +920,7 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
                 </div>
 
                 <div class="sm:col-span-3 flex justify-end pt-2">
-                  <button type="submit" name="add_gallery" class="bg-secondary text-primary font-bold py-2.5 px-6 rounded-xl text-xs tracking-widest uppercase hover:bg-[#E5C76B] transition-all shadow-md flex items-center gap-2">
+                  <button type="submit" name="add_gallery" class="w-full sm:w-auto justify-center bg-secondary text-primary font-bold py-2.5 px-6 rounded-xl text-xs tracking-widest uppercase hover:bg-[#E5C76B] transition-all shadow-md flex items-center gap-2">
                     <span class="material-symbols-outlined text-sm">cloud_upload</span>
                     Upload ke Galeri
                   </button>
@@ -924,8 +930,8 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
           </div>
 
           <!-- Gallery Items Grid -->
-          <div class="bg-[#181818] border border-secondary/20 rounded-3xl p-6 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-charcoal pb-3">
+          <div class="bg-[#181818] border border-secondary/20 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2 border-b border-charcoal pb-3">
               <h3 class="font-display font-semibold text-lg text-softWhite flex items-center gap-2">
                 <span class="material-symbols-outlined text-secondary">collections</span>
                 Daftar Foto Galeri Tahun Lalu
@@ -982,31 +988,31 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
       <?php endif; ?>
 
       <!-- 1. Statistics Cards -->
-      <section class="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div class="bg-[#181818] border border-charcoal rounded-2xl p-4 shadow-lg text-center">
+      <section class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-[#181818] border border-charcoal rounded-2xl p-3.5 sm:p-4 shadow-lg text-center">
           <p class="text-[10px] uppercase tracking-wider text-gray-400 font-medium"><?= $isWaliKelas ? 'Total Siswa Kelas' : 'Total Undangan' ?></p>
-          <p class="text-3xl font-display font-bold text-softWhite mt-1"><?= $totalCount ?></p>
+          <p class="text-2xl sm:text-3xl font-display font-bold text-softWhite mt-1 tabular-nums"><?= $totalCount ?></p>
         </div>
-        <div class="bg-[#181818] border border-[#25D366]/20 rounded-2xl p-4 shadow-lg text-center">
+        <div class="bg-[#181818] border border-[#25D366]/20 rounded-2xl p-3.5 sm:p-4 shadow-lg text-center">
           <p class="text-[10px] uppercase tracking-wider text-gray-400 font-medium">Hadir (RSVP)</p>
-          <p class="text-3xl font-display font-bold text-[#25D366] mt-1"><?= $attendingCount ?></p>
+          <p class="text-2xl sm:text-3xl font-display font-bold text-[#25D366] mt-1 tabular-nums"><?= $attendingCount ?></p>
         </div>
-        <div class="bg-[#181818] border border-red-600/20 rounded-2xl p-4 shadow-lg text-center">
+        <div class="bg-[#181818] border border-red-600/20 rounded-2xl p-3.5 sm:p-4 shadow-lg text-center">
           <p class="text-[10px] uppercase tracking-wider text-gray-400 font-medium">Absen (RSVP)</p>
-          <p class="text-3xl font-display font-bold text-red-400 mt-1"><?= $absentCount ?></p>
+          <p class="text-2xl sm:text-3xl font-display font-bold text-red-400 mt-1 tabular-nums"><?= $absentCount ?></p>
         </div>
-        <div class="bg-[#181818] border border-yellow-600/20 rounded-2xl p-4 shadow-lg text-center">
+        <div class="bg-[#181818] border border-yellow-600/20 rounded-2xl p-3.5 sm:p-4 shadow-lg text-center">
           <p class="text-[10px] uppercase tracking-wider text-gray-400 font-medium">Pending (RSVP)</p>
-          <p class="text-3xl font-display font-bold text-yellow-400 mt-1"><?= $pendingCount ?></p>
+          <p class="text-2xl sm:text-3xl font-display font-bold text-yellow-400 mt-1 tabular-nums"><?= $pendingCount ?></p>
         </div>
-        <div class="bg-[#181818] border border-secondary/30 rounded-2xl p-4 shadow-lg text-center col-span-2 md:col-span-1">
+        <div class="bg-[#181818] border border-secondary/30 rounded-2xl p-3.5 sm:p-4 shadow-lg text-center col-span-2 md:col-span-1">
           <p class="text-[10px] uppercase tracking-wider text-secondary font-semibold">Telah Check-In (Hari H)</p>
-          <p class="text-3xl font-display font-bold text-secondary mt-1"><?= $presentCount ?></p>
-          <div class="text-[8px] text-gray-400 mt-1 flex justify-center gap-2 flex-wrap">
-            <span>Ayah: <b><?= $companionFather ?></b></span>
-            <span>Ibu: <b><?= $companionMother ?></b></span>
-            <span>Saudara: <b><?= $companionSibling ?></b></span>
-            <span>Sendiri: <b><?= $companionNone ?></b></span>
+          <p class="text-2xl sm:text-3xl font-display font-bold text-secondary mt-1 tabular-nums"><?= $presentCount ?></p>
+          <div class="text-[10px] text-gray-400 mt-1.5 flex justify-center gap-x-2.5 gap-y-0.5 flex-wrap">
+            <span>Ayah: <b class="text-softWhite"><?= $companionFather ?></b></span>
+            <span>Ibu: <b class="text-softWhite"><?= $companionMother ?></b></span>
+            <span>Saudara: <b class="text-softWhite"><?= $companionSibling ?></b></span>
+            <span>Sendiri: <b class="text-softWhite"><?= $companionNone ?></b></span>
           </div>
         </div>
       </section>
@@ -1016,8 +1022,8 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
         <section class="space-y-6">
 
           <!-- Add Wali Kelas Account Form -->
-          <div class="bg-[#181818] border border-secondary/20 rounded-3xl p-6 shadow-xl">
-            <h3 class="font-display font-semibold text-lg text-softWhite mb-4 flex items-center gap-2 border-b border-charcoal pb-3">
+          <div class="bg-[#181818] border border-secondary/20 rounded-3xl p-4 sm:p-6 shadow-xl">
+            <h3 class="font-display font-semibold text-base sm:text-lg text-softWhite mb-4 flex items-center gap-2 border-b border-charcoal pb-3">
               <span class="material-symbols-outlined text-secondary">person_add</span>
               Tambah Akun Wali Kelas Baru
             </h3>
@@ -1048,7 +1054,7 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
                   class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-3.5 py-2.5 text-softWhite text-xs focus:border-secondary focus:ring-1 focus:ring-secondary/40 outline-none" />
               </div>
               <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
-                <button type="submit" name="add_walikelas" class="bg-secondary text-primary font-bold py-2.5 px-6 rounded-xl text-xs tracking-widest uppercase hover:bg-[#E5C76B] transition-all shadow-md flex items-center gap-2">
+                <button type="submit" name="add_walikelas" class="w-full sm:w-auto justify-center bg-secondary text-primary font-bold py-2.5 px-6 rounded-xl text-xs tracking-widest uppercase hover:bg-[#E5C76B] transition-all shadow-md flex items-center gap-2">
                   <span class="material-symbols-outlined text-sm">save</span>
                   Simpan Akun Wali Kelas
                 </button>
@@ -1057,16 +1063,78 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
           </div>
 
           <!-- Table of Wali Kelas Accounts -->
-          <div class="bg-[#181818] border border-secondary/20 rounded-3xl p-6 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-charcoal pb-3">
-              <h3 class="font-display font-semibold text-lg text-softWhite flex items-center gap-2">
+          <?php
+            $walikelasRows = [];
+            $stmtWkCount = $pdo->prepare("SELECT COUNT(*) FROM students WHERE classroom = ?");
+            $stmtWkRsvp = $pdo->prepare("SELECT COUNT(*) FROM students WHERE classroom = ? AND rsvp_status != 'Pending'");
+            foreach ($walikelasList as $wk) {
+                $stmtWkCount->execute([$wk['classroom']]);
+                $wk['_student_count'] = (int) $stmtWkCount->fetchColumn();
+                $stmtWkRsvp->execute([$wk['classroom']]);
+                $wk['_rsvp_count'] = (int) $stmtWkRsvp->fetchColumn();
+                $walikelasRows[] = $wk;
+            }
+          ?>
+          <div class="bg-[#181818] border border-secondary/20 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-charcoal pb-3">
+              <h3 class="font-display font-semibold text-base sm:text-lg text-softWhite flex items-center gap-2">
                 <span class="material-symbols-outlined text-secondary">badge</span>
                 Daftar Akun Wali Kelas Terdaftar
               </h3>
-              <span class="text-xs text-gray-400">Total: <strong class="text-softWhite"><?= count($walikelasList) ?></strong> Akun</span>
+              <span class="text-xs text-gray-400">Total: <strong class="text-softWhite"><?= count($walikelasRows) ?></strong> Akun</span>
             </div>
 
-            <div class="overflow-x-auto custom-scrollbar border border-charcoal rounded-2xl">
+            <!-- Mobile Card View (Wali Kelas) -->
+            <div class="md:hidden space-y-3">
+              <?php if (empty($walikelasRows)): ?>
+                <div class="text-center py-10 text-gray-500 text-xs italic border border-charcoal rounded-2xl bg-[#0B0B0B]/50 px-4">
+                  Belum ada akun wali kelas. Silakan tambahkan melalui form di atas.
+                </div>
+              <?php else: ?>
+                <?php foreach ($walikelasRows as $wk): ?>
+                  <div class="bg-[#0B0B0B]/70 border border-charcoal rounded-2xl p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 text-softWhite font-semibold text-sm">
+                          <span class="material-symbols-outlined text-secondary text-base shrink-0">school</span>
+                          <span class="truncate"><?= htmlspecialchars($wk['name'] ?: $wk['username']) ?></span>
+                        </div>
+                        <p class="text-[11px] font-mono text-gray-400 mt-0.5 truncate">@<?= htmlspecialchars($wk['username']) ?></p>
+                      </div>
+                      <span class="shrink-0 bg-secondary/10 text-secondary border border-secondary/30 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                        <?= htmlspecialchars($wk['classroom']) ?>
+                      </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs bg-[#181818] border border-charcoal rounded-xl p-2.5">
+                      <div>
+                        <span class="block text-[10px] text-gray-400 uppercase tracking-wider">Total Siswa</span>
+                        <span class="font-bold text-softWhite tabular-nums"><?= $wk['_student_count'] ?></span>
+                      </div>
+                      <div>
+                        <span class="block text-[10px] text-gray-400 uppercase tracking-wider">Sudah RSVP</span>
+                        <span class="font-semibold text-[#25D366] tabular-nums"><?= $wk['_rsvp_count'] ?> / <?= $wk['_student_count'] ?></span>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                      <button type="button" onclick="openEditWkModal(<?= htmlspecialchars(json_encode(array_diff_key($wk, ['_student_count' => 1, '_rsvp_count' => 1]))) ?>)"
+                        class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-charcoal text-softWhite hover:bg-secondary hover:text-primary border border-secondary/25 rounded-xl text-xs font-semibold transition-all">
+                        <span class="material-symbols-outlined text-sm">edit</span> Edit Akun
+                      </button>
+                      <a href="admin.php?tab=walikelas&action=delete_walikelas&id=<?= $wk['id'] ?>"
+                        onclick="return confirm('Hapus akun wali kelas <?= htmlspecialchars(addslashes($wk['name'])) ?>?')"
+                        class="inline-flex items-center justify-center px-3 py-2 bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20 rounded-xl transition-all" title="Hapus Akun">
+                        <span class="material-symbols-outlined text-sm">delete</span>
+                      </a>
+                    </div>
+                  </div>
+                <?php endforeach; ?>
+              <?php endif; ?>
+            </div>
+
+            <!-- Desktop Table View (Wali Kelas) -->
+            <div class="hidden md:block overflow-x-auto custom-scrollbar border border-charcoal rounded-2xl">
               <table class="w-full text-left border-collapse min-w-[700px]">
                 <thead>
                   <tr class="bg-[#0B0B0B] text-[10px] text-gray-400 font-semibold uppercase tracking-wider border-b border-charcoal">
@@ -1080,23 +1148,14 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-charcoal text-xs">
-                  <?php if (empty($walikelasList)): ?>
+                  <?php if (empty($walikelasRows)): ?>
                     <tr>
                       <td colspan="7" class="text-center py-12 text-gray-500 italic">
                         Belum ada akun wali kelas. Silakan tambahkan melalui form di atas.
                       </td>
                     </tr>
                   <?php else: ?>
-                    <?php $no = 1; foreach ($walikelasList as $wk): ?>
-                      <?php
-                        $stmtCount = $pdo->prepare("SELECT COUNT(*) FROM students WHERE classroom = ?");
-                        $stmtCount->execute([$wk['classroom']]);
-                        $classStudentCount = $stmtCount->fetchColumn();
-
-                        $stmtRsvp = $pdo->prepare("SELECT COUNT(*) FROM students WHERE classroom = ? AND rsvp_status != 'Pending'");
-                        $stmtRsvp->execute([$wk['classroom']]);
-                        $classRsvpCount = $stmtRsvp->fetchColumn();
-                      ?>
+                    <?php $no = 1; foreach ($walikelasRows as $wk): ?>
                       <tr class="hover:bg-charcoal/50 transition-colors">
                         <td class="py-3.5 px-4 text-center text-gray-500 font-mono"><?= $no++ ?></td>
                         <td class="py-3.5 px-4 font-semibold text-softWhite">
@@ -1111,10 +1170,10 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
                           </span>
                         </td>
                         <td class="py-3.5 px-4 font-mono text-gray-300"><?= htmlspecialchars($wk['username']) ?></td>
-                        <td class="py-3.5 px-4 text-center font-bold text-softWhite"><?= $classStudentCount ?></td>
-                        <td class="py-3.5 px-4 text-center text-[#25D366] font-semibold"><?= $classRsvpCount ?> / <?= $classStudentCount ?></td>
+                        <td class="py-3.5 px-4 text-center font-bold text-softWhite"><?= $wk['_student_count'] ?></td>
+                        <td class="py-3.5 px-4 text-center text-[#25D366] font-semibold"><?= $wk['_rsvp_count'] ?> / <?= $wk['_student_count'] ?></td>
                         <td class="py-3.5 px-4 text-center whitespace-nowrap space-x-1">
-                          <button type="button" onclick="openEditWkModal(<?= htmlspecialchars(json_encode($wk)) ?>)"
+                          <button type="button" onclick="openEditWkModal(<?= htmlspecialchars(json_encode(array_diff_key($wk, ['_student_count' => 1, '_rsvp_count' => 1]))) ?>)"
                             class="inline-flex items-center justify-center px-2.5 py-1.5 bg-charcoal text-softWhite hover:bg-secondary hover:text-primary border border-secondary/25 rounded-lg text-xxs font-semibold transition-all">
                             <span class="material-symbols-outlined text-sm mr-1">edit</span> Edit
                           </button>
@@ -1139,16 +1198,16 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
 
         <!-- Management Controls (Admin only) -->
         <?php if ($isAdmin): ?>
-          <section class="grid md:grid-cols-2 gap-6">
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
 
             <!-- Add Single Student Form -->
-            <div class="bg-[#181818] border border-charcoal rounded-3xl p-5 shadow-xl">
+            <div class="bg-[#181818] border border-charcoal rounded-3xl p-4 sm:p-5 shadow-xl">
               <h3 class="font-display font-semibold text-softWhite mb-4 flex items-center gap-2 border-b border-charcoal pb-2">
                 <span class="material-symbols-outlined text-secondary text-base">person_add</span>
                 Tambah Siswa / Undangan Baru
               </h3>
-              <form action="admin.php?tab=students" method="POST" class="grid grid-cols-2 gap-4">
-                <div class="col-span-2">
+              <form action="admin.php?tab=students" method="POST" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <div class="sm:col-span-2">
                   <label class="block text-gray-400 text-xxs uppercase tracking-wider mb-1 px-1">Nama Lengkap</label>
                   <input type="text" name="name" required placeholder="Nama Siswa"
                     class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-3.5 py-2 text-softWhite text-xs focus:border-secondary focus:ring-1 focus:ring-secondary/40 outline-none" />
@@ -1172,7 +1231,7 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
             </div>
 
             <!-- Bulk Import Form -->
-            <div class="bg-[#181818] border border-charcoal rounded-3xl p-5 shadow-xl">
+            <div class="bg-[#181818] border border-charcoal rounded-3xl p-4 sm:p-5 shadow-xl">
               <h3 class="font-display font-semibold text-softWhite mb-4 flex items-center gap-2 border-b border-charcoal pb-2">
                 <span class="material-symbols-outlined text-secondary text-base">group_add</span>
                 Bulk Importer (Salin Tempel)
@@ -1183,13 +1242,13 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
                   <textarea name="bulk_text" required placeholder="Budi Santoso&#9;XII PPLG 1&#10;Ani Herawati&#9;XII AKT" rows="2"
                     class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-3 py-2 text-softWhite text-xs focus:border-secondary focus:ring-1 focus:ring-secondary/40 outline-none resize-none custom-scrollbar"></textarea>
                 </div>
-                <div class="flex justify-between items-center gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div class="flex-1 flex items-center gap-2">
                     <span class="text-gray-400 text-xxs uppercase tracking-wider whitespace-nowrap">Default Kelas:</span>
                     <input type="text" name="default_classroom" value="Guest"
-                      class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-2 py-1 text-softWhite text-xs focus:border-secondary focus:ring-1 focus:ring-secondary/40 outline-none" />
+                      class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-2.5 py-1.5 text-softWhite text-xs focus:border-secondary focus:ring-1 focus:ring-secondary/40 outline-none" />
                   </div>
-                  <button type="submit" name="bulk_import" class="bg-secondary text-primary font-bold py-2.5 px-6 rounded-xl text-xxs tracking-widest uppercase hover:bg-[#E5C76B] transition-all shadow-md">
+                  <button type="submit" name="bulk_import" class="w-full sm:w-auto justify-center bg-secondary text-primary font-bold py-2.5 px-6 rounded-xl text-xxs tracking-widest uppercase hover:bg-[#E5C76B] transition-all shadow-md">
                     Impor Data
                   </button>
                 </div>
@@ -1200,27 +1259,32 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
         <?php endif; ?>
 
         <!-- Student Lists & Search Filters -->
-        <section id="table-section" class="bg-[#181818] border border-secondary/20 rounded-3xl p-5 shadow-2xl space-y-4">
+        <section id="table-section" class="bg-[#181818] border border-secondary/20 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4">
 
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-charcoal pb-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border-b border-charcoal pb-4">
             <div>
-              <h3 class="font-display font-semibold text-lg text-softWhite flex items-center gap-2">
-                <span class="material-symbols-outlined text-secondary">assignment_ind</span>
-                <?= $isWaliKelas ? 'Daftar Siswa Kelas ' . htmlspecialchars($currentClassroom ?? '') : 'Data Undangan Seluruh Siswa' ?>
-              </h3>
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-semibold text-base sm:text-lg text-softWhite flex items-center gap-2">
+                  <span class="material-symbols-outlined text-secondary">assignment_ind</span>
+                  <?= $isWaliKelas ? 'Daftar Siswa Kelas ' . htmlspecialchars($currentClassroom ?? '') : 'Data Undangan Seluruh Siswa' ?>
+                </h3>
+                <span class="sm:hidden shrink-0 text-[11px] bg-charcoal border border-secondary/20 text-gray-300 px-2.5 py-0.5 rounded-full">
+                  <strong class="text-secondary"><?= count($students) ?></strong> data
+                </span>
+              </div>
               <p class="text-xs text-gray-400 mt-0.5">
                 <?= $isWaliKelas ? 'Bagikan link undangan kepada siswa Anda atau cetak daftar hadir resmi untuk acara.' : 'Kelola status RSVP, kehadiran hari H, ekspor daftar hadir Excel & PDF, dan bagikan link undangan.' ?>
               </p>
             </div>
 
             <!-- Export & Action Buttons -->
-            <div class="flex items-center gap-2.5 flex-wrap">
+            <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
               <div class="text-xs text-gray-400 mr-1 hidden sm:block">
                 Menampilkan <strong class="text-secondary"><?= count($students) ?></strong> data
               </div>
 
               <a href="admin.php?<?= http_build_query(array_merge(['action' => 'export_excel', 'tab' => 'students'], array_filter(['search' => $search, 'filter_class' => $filterClass, 'filter_rsvp' => $filterRsvp, 'filter_checkin' => $filterCheckin]))) ?>"
-                class="bg-emerald-600/15 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-md active:scale-95"
+                class="flex-1 sm:flex-none justify-center bg-emerald-600/15 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-md active:scale-95"
                 title="Download format Excel (.xls) sebagai Daftar Hadir Acara">
                 <span class="material-symbols-outlined text-base">table_view</span>
                 <span>Export Excel</span>
@@ -1228,7 +1292,7 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
 
               <a href="admin.php?<?= http_build_query(array_merge(['action' => 'export_pdf', 'tab' => 'students'], array_filter(['search' => $search, 'filter_class' => $filterClass, 'filter_rsvp' => $filterRsvp, 'filter_checkin' => $filterCheckin]))) ?>"
                 target="_blank"
-                class="bg-red-600/15 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-md active:scale-95"
+                class="flex-1 sm:flex-none justify-center bg-red-600/15 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-md active:scale-95"
                 title="Buka Lembar Daftar Hadir Resmi Siap Cetak / Simpan PDF">
                 <span class="material-symbols-outlined text-base">picture_as_pdf</span>
                 <span>Cetak / PDF</span>
@@ -1236,7 +1300,7 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
 
               <?php if ($isAdmin && (!empty($search) || !empty($filterClass) || !empty($filterRsvp) || !empty($filterCheckin))): ?>
                 <a href="admin.php?action=export_excel&all=1"
-                  class="bg-secondary/15 hover:bg-secondary text-secondary hover:text-primary border border-secondary/30 px-3 py-2 rounded-xl text-xxs font-semibold flex items-center gap-1 transition-all"
+                  class="w-full sm:w-auto justify-center bg-secondary/15 hover:bg-secondary text-secondary hover:text-primary border border-secondary/30 px-3 py-2 rounded-xl text-xxs font-semibold flex items-center gap-1 transition-all"
                   title="Export Seluruh Siswa Semua Kelas (Abaikan Filter)">
                   <span class="material-symbols-outlined text-sm">download_for_offline</span>
                   <span>Export Semua</span>
@@ -1246,10 +1310,10 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
           </div>
 
           <!-- Search and filters -->
-          <form method="GET" action="admin.php" class="grid grid-cols-2 <?= $isAdmin ? 'md:grid-cols-5' : 'md:grid-cols-4' ?> gap-3 items-end">
+          <form method="GET" action="admin.php" class="grid grid-cols-1 sm:grid-cols-2 <?= $isAdmin ? 'lg:grid-cols-5' : 'lg:grid-cols-4' ?> gap-3 items-end">
             <input type="hidden" name="tab" value="students" />
 
-            <div class="col-span-2">
+            <div class="sm:col-span-2 lg:col-span-2">
               <label class="block text-gray-400 text-xxs uppercase tracking-wider mb-1 px-1">Cari Nama / Kode</label>
               <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="Masukkan kata kunci..."
                 class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-3 py-2 text-softWhite text-xs focus:border-secondary outline-none" />
@@ -1258,7 +1322,7 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
             <?php if ($isAdmin): ?>
               <div>
                 <label class="block text-gray-400 text-xxs uppercase tracking-wider mb-1 px-1">Filter Kelas</label>
-                <select name="filter_class" class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-2 py-2 text-softWhite text-xs focus:border-secondary outline-none appearance-none">
+                <select name="filter_class" class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-2.5 py-2 text-softWhite text-xs focus:border-secondary outline-none appearance-none">
                   <option value="">Semua Kelas</option>
                   <?php foreach ($classes as $cl): ?>
                     <option value="<?= htmlspecialchars($cl) ?>" <?= $filterClass === $cl ? 'selected' : '' ?>><?= htmlspecialchars($cl) ?></option>
@@ -1269,7 +1333,7 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
 
             <div>
               <label class="block text-gray-400 text-xxs uppercase tracking-wider mb-1 px-1">Filter RSVP</label>
-              <select name="filter_rsvp" class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-2 py-2 text-softWhite text-xs focus:border-secondary outline-none appearance-none">
+              <select name="filter_rsvp" class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-2.5 py-2 text-softWhite text-xs focus:border-secondary outline-none appearance-none">
                 <option value="">Semua RSVP</option>
                 <option value="Pending" <?= $filterRsvp === 'Pending' ? 'selected' : '' ?>>Pending</option>
                 <option value="Attending" <?= $filterRsvp === 'Attending' ? 'selected' : '' ?>>Attending (Hadir)</option>
@@ -1277,49 +1341,40 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
               </select>
             </div>
 
-            <div class="flex gap-2">
+            <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-1">
               <div class="flex-1">
                 <label class="block text-gray-400 text-xxs uppercase tracking-wider mb-1 px-1">Kehadiran (Hari H)</label>
-                <select name="filter_checkin" class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-2 py-2 text-softWhite text-xs focus:border-secondary outline-none appearance-none">
+                <select name="filter_checkin" class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-2.5 py-2 text-softWhite text-xs focus:border-secondary outline-none appearance-none">
                   <option value="">Semua</option>
                   <option value="1" <?= $filterCheckin === '1' ? 'selected' : '' ?>>Sudah Check-In</option>
                   <option value="0" <?= $filterCheckin === '0' ? 'selected' : '' ?>>Belum Check-In</option>
                 </select>
               </div>
-              <button type="submit" class="bg-secondary text-primary font-bold p-2.5 rounded-xl flex items-center justify-center hover:bg-[#E5C76B] active:scale-95 transition-all" title="Filter / Cari">
+              <button type="submit" class="bg-secondary text-primary font-bold px-3.5 lg:p-2.5 py-2 rounded-xl flex items-center justify-center hover:bg-[#E5C76B] active:scale-95 transition-all shrink-0" title="Filter / Cari">
                 <span class="material-symbols-outlined text-sm">search</span>
+                <span class="lg:hidden ml-1 text-xs">Cari</span>
               </button>
             </div>
           </form>
 
-          <!-- Main table -->
-          <div class="overflow-x-auto custom-scrollbar border border-charcoal rounded-2xl">
-            <table class="w-full text-left border-collapse min-w-[900px]">
-              <thead>
-                <tr class="bg-[#0B0B0B] text-[10px] text-gray-400 font-semibold uppercase tracking-wider border-b border-charcoal">
-                  <th class="py-3 px-4 w-24">Kode</th>
-                  <th class="py-3 px-4">Nama Siswa / Undangan</th>
-                  <th class="py-3 px-4 w-28">Kelas</th>
-                  <th class="py-3 px-4 w-32">WhatsApp</th>
-                  <th class="py-3 px-4 w-24">RSVP</th>
-                  <th class="py-3 px-4 w-28">Pendamping</th>
-                  <th class="py-3 px-4 min-w-[180px]">Kesan &amp; Pesan</th>
-                  <th class="py-3 px-4 w-24">Check-in</th>
-                  <th class="py-3 px-4 w-36 text-center">Share &amp; Aksi</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-charcoal text-xs">
-                <?php if (empty($students)): ?>
-                  <tr>
-                    <td colspan="9" class="text-center py-12 text-gray-500 italic">
-                      Tidak ada data siswa ditemukan.
-                    </td>
-                  </tr>
-                <?php else: ?>
-                  <?php foreach ($students as $row): ?>
-                    <?php
-                      $inviteLink = $baseUrl . "?code=" . $row['code'];
-                      $message = <<<TEXT
+          <?php
+            $companionLabels = [
+              'father' => 'Ayah',
+              'mother' => 'Ibu',
+              'sibling' => 'Saudara',
+              'parents' => 'Orang Tua',
+            ];
+            $studentFilterQuery = http_build_query(array_filter([
+              'tab' => $activeTab,
+              'search' => $search,
+              'filter_class' => $filterClass,
+              'filter_rsvp' => $filterRsvp,
+              'filter_checkin' => $filterCheckin,
+            ]));
+            $studentRows = [];
+            foreach ($students as $row) {
+              $inviteLink = $baseUrl . "?code=" . $row['code'];
+              $message = <<<TEXT
 Kepada Yth.
 Bapak/Ibu Orang Tua/Wali dari *{$row['name']}*,
 
@@ -1335,15 +1390,141 @@ Silakan melihat undangan personal Anda melalui tautan berikut:
 Mohon berkenan melakukan konfirmasi kehadiran melalui tautan tersebut. Atas perhatian dan kehadiran Bapak/Ibu, kami ucapkan terima kasih.
 TEXT;
 
-                      $waUrl = "https://api.whatsapp.com/send?text=" . rawurlencode($message);
-                      if (!empty($row['whatsapp'])) {
-                          $cleanWA = preg_replace('/[^0-9]/', '', $row['whatsapp']);
-                          if (strpos($cleanWA, '0') === 0) {
-                              $cleanWA = '62' . substr($cleanWA, 1);
-                          }
-                          $waUrl = "https://api.whatsapp.com/send?phone=" . $cleanWA . "&text=" . rawurlencode($message);
-                      }
-                    ?>
+              $waUrl = "https://api.whatsapp.com/send?text=" . rawurlencode($message);
+              if (!empty($row['whatsapp'])) {
+                $cleanWA = preg_replace('/[^0-9]/', '', $row['whatsapp']);
+                if (strpos($cleanWA, '0') === 0) {
+                  $cleanWA = '62' . substr($cleanWA, 1);
+                }
+                $waUrl = "https://api.whatsapp.com/send?phone=" . $cleanWA . "&text=" . rawurlencode($message);
+              }
+
+              $row['_invite_link'] = $inviteLink;
+              $row['_wa_url'] = $waUrl;
+              $row['_companion_label'] = $companionLabels[$row['companion_type'] ?? ''] ?? 'Sendiri';
+              $studentRows[] = $row;
+            }
+          ?>
+
+          <!-- Mobile & Tablet Card View (Students) -->
+          <div class="lg:hidden space-y-3">
+            <?php if (empty($studentRows)): ?>
+              <div class="text-center py-10 text-gray-500 text-xs italic border border-charcoal rounded-2xl bg-[#0B0B0B]/50 px-4">
+                Tidak ada data siswa ditemukan.
+              </div>
+            <?php else: ?>
+              <?php foreach ($studentRows as $row): ?>
+                <?php $isVisible = isset($row['message_visible']) ? (int)$row['message_visible'] : 1; ?>
+                <div class="bg-[#0B0B0B]/75 border border-charcoal rounded-2xl p-4 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-bold text-secondary font-mono text-xs tracking-wider"><?= htmlspecialchars($row['code']) ?></span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-charcoal text-gray-300 border border-white/10"><?= htmlspecialchars($row['classroom']) ?></span>
+                      </div>
+                      <h4 class="font-semibold text-softWhite text-sm uppercase mt-1 leading-snug"><?= htmlspecialchars($row['name']) ?></h4>
+                    </div>
+
+                    <?php if ($row['checked_in'] == 1): ?>
+                      <div class="shrink-0 text-right">
+                        <span class="inline-block bg-secondary/15 text-secondary border border-secondary/35 px-2.5 py-0.5 rounded-full text-[9px] font-semibold tracking-wider uppercase">Check-In</span>
+                        <span class="block text-[9px] text-gray-400 font-mono mt-0.5"><?= date('H:i', strtotime($row['checked_in_at'])) ?></span>
+                      </div>
+                    <?php else: ?>
+                      <span class="shrink-0 text-[10px] text-gray-500 font-medium italic">Belum hadir</span>
+                    <?php endif; ?>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 flex-wrap text-xs bg-[#181818] border border-charcoal rounded-xl px-3 py-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <?php if ($row['rsvp_status'] === 'Attending'): ?>
+                        <span class="bg-[#25D366]/10 text-[#25D366] border border-[#25D366]/20 px-2 py-0.5 rounded-full text-[9px] font-semibold tracking-wider uppercase">Attending</span>
+                      <?php elseif ($row['rsvp_status'] === 'Absent'): ?>
+                        <span class="bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded-full text-[9px] font-semibold tracking-wider uppercase">Absent</span>
+                      <?php else: ?>
+                        <span class="bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 px-2 py-0.5 rounded-full text-[9px] font-semibold tracking-wider uppercase">Pending</span>
+                      <?php endif; ?>
+
+                      <span class="text-[11px] <?= $row['_companion_label'] !== 'Sendiri' ? 'text-softWhite bg-charcoal border border-white/10 px-2 py-0.5 rounded' : 'text-gray-500 italic' ?>">
+                        <?= htmlspecialchars($row['_companion_label']) ?>
+                      </span>
+                    </div>
+
+                    <span class="text-[11px] font-mono text-gray-400 truncate max-w-[140px]">
+                      <?= htmlspecialchars($row['whatsapp'] ?: 'WA: -') ?>
+                    </span>
+                  </div>
+
+                  <?php if (!empty($row['message'])): ?>
+                    <div class="bg-[#181818]/80 border border-charcoal rounded-xl p-2.5 space-y-2">
+                      <div class="flex items-start gap-1.5 cursor-pointer" onclick="alert('Kesan & Pesan dari <?= htmlspecialchars(addslashes($row['name'])) ?>:\n\n<?= htmlspecialchars(addslashes($row['message'])) ?>')">
+                        <span class="material-symbols-outlined text-secondary text-xs shrink-0 mt-0.5">format_quote</span>
+                        <p class="text-gray-300 text-xs italic line-clamp-2"><?= htmlspecialchars($row['message']) ?></p>
+                      </div>
+                      <?php if ($isAdmin): ?>
+                        <a href="admin.php?<?= $studentFilterQuery ?>&action=toggle_message&id=<?= $row['id'] ?>"
+                          class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border transition-all
+                            <?= $isVisible ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20' ?>">
+                          <span class="material-symbols-outlined text-xs"><?= $isVisible ? 'visibility' : 'visibility_off' ?></span>
+                          <?= $isVisible ? 'Tampil di Beranda' : 'Disembunyikan' ?>
+                        </a>
+                      <?php endif; ?>
+                    </div>
+                  <?php endif; ?>
+
+                  <div class="flex items-center gap-2 pt-0.5">
+                    <a href="<?= $row['_wa_url'] ?>" target="_blank"
+                      class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366] hover:text-black border border-[#25D366]/20 rounded-xl text-xs font-semibold transition-all">
+                      <span class="material-symbols-outlined text-sm">send</span>
+                      <span>WhatsApp</span>
+                    </a>
+                    <button onclick="copyToClipboard('<?= $row['_invite_link'] ?>', this)"
+                      class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 bg-charcoal text-softWhite hover:bg-[#383838] border border-white/10 rounded-xl text-xs font-semibold transition-all">
+                      <span class="material-symbols-outlined text-sm">content_copy</span>
+                      <span>Salin Link</span>
+                    </button>
+
+                    <?php if ($isAdmin): ?>
+                      <a href="admin.php?tab=students&action=reset&id=<?= $row['id'] ?>" onclick="return confirm('Reset status RSVP & check-in siswa ini?')"
+                        class="inline-flex items-center justify-center w-9 h-9 bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500 hover:text-black border border-yellow-500/20 rounded-xl transition-all shrink-0" title="Reset Status">
+                        <span class="material-symbols-outlined text-sm">restart_alt</span>
+                      </a>
+                      <a href="admin.php?tab=students&action=delete&id=<?= $row['id'] ?>" onclick="return confirm('Hapus siswa ini secara permanen dari database?')"
+                        class="inline-flex items-center justify-center w-9 h-9 bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20 rounded-xl transition-all shrink-0" title="Hapus Siswa">
+                        <span class="material-symbols-outlined text-sm">delete</span>
+                      </a>
+                    <?php endif; ?>
+                  </div>
+                </div>
+              <?php endforeach; ?>
+            <?php endif; ?>
+          </div>
+
+          <!-- Desktop Main table -->
+          <div class="hidden lg:block overflow-x-auto custom-scrollbar border border-charcoal rounded-2xl">
+            <table class="w-full text-left border-collapse min-w-[900px]">
+              <thead>
+                <tr class="bg-[#0B0B0B] text-[10px] text-gray-400 font-semibold uppercase tracking-wider border-b border-charcoal">
+                  <th class="py-3 px-4 w-24">Kode</th>
+                  <th class="py-3 px-4">Nama Siswa / Undangan</th>
+                  <th class="py-3 px-4 w-28">Kelas</th>
+                  <th class="py-3 px-4 w-32">WhatsApp</th>
+                  <th class="py-3 px-4 w-24">RSVP</th>
+                  <th class="py-3 px-4 w-28">Pendamping</th>
+                  <th class="py-3 px-4 min-w-[180px]">Kesan &amp; Pesan</th>
+                  <th class="py-3 px-4 w-24">Check-in</th>
+                  <th class="py-3 px-4 w-36 text-center">Share &amp; Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-charcoal text-xs">
+                <?php if (empty($studentRows)): ?>
+                  <tr>
+                    <td colspan="9" class="text-center py-12 text-gray-500 italic">
+                      Tidak ada data siswa ditemukan.
+                    </td>
+                  </tr>
+                <?php else: ?>
+                  <?php foreach ($studentRows as $row): ?>
                     <tr class="hover:bg-charcoal/50 transition-colors duration-200">
                       <td class="py-3.5 px-4 font-bold text-secondary font-mono tracking-wider"><?= htmlspecialchars($row['code']) ?></td>
                       <td class="py-3.5 px-4 font-medium text-softWhite uppercase"><?= htmlspecialchars($row['name']) ?></td>
@@ -1361,17 +1542,9 @@ TEXT;
                         <?php endif; ?>
                       </td>
                       <td class="py-3.5 px-4">
-                        <?php if ($row['companion_type'] == 'father'): ?>
-                          <span class="text-softWhite text-[10px] bg-charcoal border border-white/10 px-2 py-0.5 rounded">Ayah</span>
-                        <?php elseif ($row['companion_type'] == 'mother'): ?>
-                          <span class="text-softWhite text-[10px] bg-charcoal border border-white/10 px-2 py-0.5 rounded">Ibu</span>
-                        <?php elseif ($row['companion_type'] == 'sibling'): ?>
-                          <span class="text-softWhite text-[10px] bg-charcoal border border-white/10 px-2 py-0.5 rounded">Saudara</span>
-                        <?php elseif ($row['companion_type'] == 'parents'): ?>
-                          <span class="text-softWhite text-[10px] bg-charcoal border border-white/10 px-2 py-0.5 rounded">Orang Tua</span>
-                        <?php else: ?>
-                          <span class="text-gray-500 text-[10px] italic">Sendiri</span>
-                        <?php endif; ?>
+                        <span class="<?= $row['_companion_label'] !== 'Sendiri' ? 'text-softWhite text-[10px] bg-charcoal border border-white/10 px-2 py-0.5 rounded' : 'text-gray-500 text-[10px] italic' ?>">
+                          <?= htmlspecialchars($row['_companion_label']) ?>
+                        </span>
                       </td>
                       <td class="py-3.5 px-4 max-w-[220px]">
                         <?php if (!empty($row['message'])): ?>
@@ -1384,7 +1557,7 @@ TEXT;
                             </div>
                             <?php if ($isAdmin): ?>
                               <?php $isVisible = isset($row['message_visible']) ? (int)$row['message_visible'] : 1; ?>
-                              <a href="admin.php?<?= http_build_query(array_filter(['tab' => $activeTab, 'search' => $search, 'filter_class' => $filterClass, 'filter_rsvp' => $filterRsvp, 'filter_checkin' => $filterCheckin])) ?>&action=toggle_message&id=<?= $row['id'] ?>"
+                              <a href="admin.php?<?= $studentFilterQuery ?>&action=toggle_message&id=<?= $row['id'] ?>"
                                 class="inline-flex items-center gap-1 self-start px-2 py-0.5 rounded-full text-[9px] font-semibold border transition-all
                                   <?= $isVisible ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20 hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/20' ?>"
                                 title="<?= $isVisible ? 'Klik untuk sembunyikan dari halaman utama' : 'Klik untuk tampilkan di halaman utama' ?>">
@@ -1408,10 +1581,10 @@ TEXT;
                         <?php endif; ?>
                       </td>
                       <td class="py-3.5 px-4 text-center space-x-1 whitespace-nowrap">
-                        <a href="<?= $waUrl ?>" target="_blank" class="inline-flex items-center justify-center w-8 h-8 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366] hover:text-black border border-[#25D366]/20 rounded-lg transition-all" title="Bagikan Undangan via WhatsApp">
+                        <a href="<?= $row['_wa_url'] ?>" target="_blank" class="inline-flex items-center justify-center w-8 h-8 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366] hover:text-black border border-[#25D366]/20 rounded-lg transition-all" title="Bagikan Undangan via WhatsApp">
                           <span class="material-symbols-outlined text-sm">send</span>
                         </a>
-                        <button onclick="copyToClipboard('<?= $inviteLink ?>', this)" class="inline-flex items-center justify-center w-8 h-8 bg-charcoal text-softWhite hover:bg-[#383838] border border-white/10 rounded-lg transition-all" title="Salin Link Undangan">
+                        <button onclick="copyToClipboard('<?= $row['_invite_link'] ?>', this)" class="inline-flex items-center justify-center w-8 h-8 bg-charcoal text-softWhite hover:bg-[#383838] border border-white/10 rounded-lg transition-all" title="Salin Link Undangan">
                           <span class="material-symbols-outlined text-sm">content_copy</span>
                         </button>
 
@@ -1441,7 +1614,7 @@ TEXT;
     <!-- Modal Edit Akun Wali Kelas (Admin Only) -->
     <?php if ($isAdmin): ?>
       <div id="edit-wk-modal" class="fixed inset-0 bg-[#0B0B0B]/85 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-[#181818] border border-secondary/25 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+        <div class="bg-[#181818] border border-secondary/25 rounded-3xl max-w-md w-full p-5 sm:p-6 max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl relative">
           <button onclick="closeEditWkModal()" class="absolute top-5 right-5 text-gray-400 hover:text-softWhite">
             <span class="material-symbols-outlined">close</span>
           </button>
@@ -1484,7 +1657,7 @@ TEXT;
 
       <!-- Modal Edit Galeri (Admin Only) -->
       <div id="edit-gallery-modal" class="fixed inset-0 bg-[#0B0B0B]/85 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-[#181818] border border-secondary/25 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
+        <div class="bg-[#181818] border border-secondary/25 rounded-3xl max-w-lg w-full p-5 sm:p-6 max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl relative">
           <button onclick="closeEditGalleryModal()" class="absolute top-5 right-5 text-gray-400 hover:text-softWhite">
             <span class="material-symbols-outlined">close</span>
           </button>
@@ -1495,8 +1668,8 @@ TEXT;
           <form action="admin.php?tab=galeri" method="POST" enctype="multipart/form-data" class="space-y-4">
             <input type="hidden" name="gallery_id" id="edit-gallery-id" />
 
-            <div class="flex items-center gap-4 bg-[#0B0B0B] border border-charcoal rounded-2xl p-3">
-              <img id="edit-gallery-preview" src="" alt="Preview" class="w-24 h-20 object-cover rounded-xl border border-charcoal shrink-0" />
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 bg-[#0B0B0B] border border-charcoal rounded-2xl p-3">
+              <img id="edit-gallery-preview" src="" alt="Preview" class="w-full sm:w-24 h-32 sm:h-20 object-cover rounded-xl border border-charcoal shrink-0" />
               <div class="flex-1 min-w-0">
                 <label class="block text-gray-400 text-[10px] uppercase tracking-wider mb-1">Ganti Foto (Opsional)</label>
                 <input type="file" name="gallery_image" accept="image/*"
