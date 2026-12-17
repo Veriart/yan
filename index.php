@@ -559,7 +559,7 @@ $galleryItems = $galleryStmt ? $galleryStmt->fetchAll() : [];
       </section>
 
       <!-- ===== SAMBUTAN KEPALA SEKOLAH ===== -->
-      <section class="w-full max-w-container-max mx-auto px-margin-mobile lg:px-margin-desktop py-24 relative z-10">
+      <section class="w-full max-w-container-max mx-auto px-margin-mobile lg:px-margin-desktop pb-24 relative z-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div class="lg:col-span-5 relative group">
             <div class="absolute inset-0 bg-[#D4AF37]/10 blur-3xl rounded-full transform scale-90 group-hover:scale-100 transition-transform duration-700"></div>
