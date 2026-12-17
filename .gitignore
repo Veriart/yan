@@ -1,0 +1,6 @@
+.env
+.env.local
+.DS_Store
+*.log
+uploads/gallery/*
+!uploads/gallery/.gitkeep

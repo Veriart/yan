@@ -1,0 +1,12 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Block access to hidden files/directories (.git, .env, .htaccess, etc.) and deploy/
+    RewriteRule (^|/)\. - [F,L]
+    RewriteRule ^deploy(/|$) - [F,L]
+</IfModule>
+
+<FilesMatch "^(\.env.*|\.htaccess|\.gitignore|Dockerfile|docker-compose\.ya?ml|.*\.sql|.*\.md|.*\.log)$">
+    Require all denied
+</FilesMatch>

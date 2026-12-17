@@ -2,29 +2,68 @@
 // config.php
 // Database configuration and auto-initialization script
 
-$host = 'localhost';
-$username = 'root';
-$password = '';
-$dbname = 'yuvaabhipraya';
+// Load optional .env file without overriding existing environment variables
+$envFilePath = __DIR__ . '/.env';
+if (is_file($envFilePath) && is_readable($envFilePath)) {
+    $envLines = file($envFilePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if ($envLines !== false) {
+        foreach ($envLines as $envLine) {
+            $trimmedLine = trim($envLine);
+            if ($trimmedLine === '' || $trimmedLine[0] === '#' || strpos($trimmedLine, '=') === false) {
+                continue;
+            }
+            list($envKey, $envVal) = explode('=', $trimmedLine, 2);
+            $envKey = trim($envKey);
+            $envVal = trim($envVal);
+            if (
+                strlen($envVal) >= 2 &&
+                (($envVal[0] === '"' && $envVal[strlen($envVal) - 1] === '"') ||
+                 ($envVal[0] === "'" && $envVal[strlen($envVal) - 1] === "'"))
+            ) {
+                $envVal = substr($envVal, 1, -1);
+            }
+            if ($envKey !== '' && getenv($envKey) === false) {
+                putenv("$envKey=$envVal");
+                $_ENV[$envKey] = $envVal;
+            }
+        }
+    }
+}
+
+$host = getenv('DB_HOST') ?: 'localhost';
+$port = getenv('DB_PORT') ?: '3306';
+$username = getenv('DB_USER') ?: 'root';
+$password = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
+$dbname = getenv('DB_NAME') ?: 'yuvaabhipraya';
 
 date_default_timezone_set('Asia/Jakarta');
 
 try {
-    // 1. Connect to MySQL server (without specifying DB first, in case it doesn't exist)
-    $pdo = new PDO("mysql:host=$host", $username, $password);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    $pdoOptions = [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ];
 
-    // Create database if not exists
-    $pdo->exec("CREATE DATABASE IF NOT EXISTS `$dbname` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-
-    // 2. Connect to the specific database
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    try {
+        // 1. Connect directly to target database (works for non-root Docker/VPS DB users)
+        $pdo = new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4", $username, $password, $pdoOptions);
+    } catch (PDOException $e) {
+        $mysqlErrNo = $e->errorInfo[1] ?? (int)$e->getCode();
+        if ((int)$mysqlErrNo === 1049) {
+            // 2. Fallback for local setup: create database if it does not exist yet
+            $pdo = new PDO("mysql:host=$host;port=$port;charset=utf8mb4", $username, $password, $pdoOptions);
+            $safeDbName = str_replace('`', '``', $dbname);
+            $pdo->exec("CREATE DATABASE IF NOT EXISTS `$safeDbName` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            $pdo = new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4", $username, $password, $pdoOptions);
+        } else {
+            throw $e;
+        }
+    }
 
 } catch (PDOException $e) {
-    die("Database connection failed: " . $e->getMessage());
+    error_log("Database connection failed: " . $e->getMessage());
+    http_response_code(500);
+    die("Koneksi database bermasalah. Silakan coba beberapa saat lagi.");
 }
 
 // 3. Create tables if they do not exist
@@ -183,77 +222,3 @@ if ($stmt->fetchColumn() == 0) {
     $insertAdmin = $pdo->prepare("INSERT INTO users (username, password, name, role) VALUES (?, ?, ?, ?)");
     $insertAdmin->execute(['admin', $hashedPassword, 'Administrator', 'admin']);
 }
-
-// 6. Seed the 45 students from the user list if table is empty
-// $stmt = $pdo->query("SELECT COUNT(*) FROM students");
-// if ($stmt->fetchColumn() == 0) {
-//     $studentsToSeed = [
-//         // XII AKT
-//         ['classroom' => 'XII AKT', 'name' => 'NAYLA ZAHRATUSSHITA HERMAWAN'],
-//         ['classroom' => 'XII AKT', 'name' => 'ANISA HERPIAH'],
-//         ['classroom' => 'XII AKT', 'name' => 'KALYCA SASHIKIRANA'],
-//         ['classroom' => 'XII AKT', 'name' => 'ADE GUSTI PRIYATNA'],
-//         ['classroom' => 'XII AKT', 'name' => 'MICHELLE GRACELINA JESLIN'],
-//         ['classroom' => 'XII AKT', 'name' => 'REIVADISTY AZKIA FAIRUZ'],
-//         ['classroom' => 'XII AKT', 'name' => 'Kenzie Lauwijaya'],
-//         ['classroom' => 'XII AKT', 'name' => 'TIARA NUR FEBRIANA'],
-
-//         // XII HOS 1
-//         ['classroom' => 'XII HOS 1', 'name' => 'Chelsea Viorenza'],
-//         ['classroom' => 'XII HOS 1', 'name' => 'MELIANA GRACELLA'],
-//         ['classroom' => 'XII HOS 1', 'name' => 'JENNIFER'],
-//         ['classroom' => 'XII HOS 1', 'name' => 'MUHAMMAD RASYA ARAFI'],
-//         ['classroom' => 'XII HOS 1', 'name' => 'ALISHA NURHIDAYAH'],
-//         ['classroom' => 'XII HOS 1', 'name' => 'Abshar Nabil Kurniawan'],
-//         ['classroom' => 'XII HOS 1', 'name' => 'Nadine Nakeisha Aurel Haloana\'a'],
-//         ['classroom' => 'XII HOS 1', 'name' => 'NARENDRAPUTRA AKBAR MAULANA IBROHIM'],
-//         ['classroom' => 'XII HOS 1', 'name' => 'YEREMIA DANIEL LIKUMAHUA'],
-
-//         // XII HOS 2
-//         ['classroom' => 'XII HOS 2', 'name' => 'SYAHLA SALWA NAFEEZA'],
-//         ['classroom' => 'XII HOS 2', 'name' => 'Helceira Gracia Rhemrev'],
-//         ['classroom' => 'XII HOS 2', 'name' => 'ABIGAEL JOCELYN NAINGGOLAN'],
-//         ['classroom' => 'XII HOS 2', 'name' => 'GAFFARA DIANDRA AL JERBI'],
-//         ['classroom' => 'XII HOS 2', 'name' => 'Citra Putri Lestari'],
-//         ['classroom' => 'XII HOS 2', 'name' => 'LOVELY PERMATA HALLATU'],
-
-//         // XII HOS 3
-//         ['classroom' => 'XII HOS 3', 'name' => 'TATA BANGSA PUTRA VIDYA'],
-//         ['classroom' => 'XII HOS 3', 'name' => 'DEWI SETIANINGSIH'],
-//         ['classroom' => 'XII HOS 3', 'name' => 'CALLISTA OCTAVIA ANGELINE'],
-//         ['classroom' => 'XII HOS 3', 'name' => 'AFGAN SYAHREZA'],
-//         ['classroom' => 'XII HOS 3', 'name' => 'Azra Ryan Setiansyah'],
-//         ['classroom' => 'XII HOS 3', 'name' => 'Muhamad Alfarizi Singgih'],
-
-//         // XII DKV 1
-//         ['classroom' => 'XII DKV 1', 'name' => 'IGNASIUS JULIO ABIGEL AUDYANTORO'],
-//         ['classroom' => 'XII DKV 1', 'name' => 'NATHANAEL BAGAWANTA'],
-//         ['classroom' => 'XII DKV 1', 'name' => 'MUHAMMAD FADILLAH RASYID'],
-
-//         // XII DKV 2
-//         ['classroom' => 'XII DKV 2', 'name' => 'M DAFFA HABIBI HARAHAP'],
-//         ['classroom' => 'XII DKV 2', 'name' => 'SYAFIQA NAILINA ZAHWA'],
-//         ['classroom' => 'XII DKV 2', 'name' => 'KALINDA TUNGGA FENURA PRAKOSO'],
-//         ['classroom' => 'XII DKV 2', 'name' => 'BILQIS NINDIRA SYAKILA'],
-
-//         // XII PPLG 1
-//         ['classroom' => 'XII PPLG 1', 'name' => 'Clarissa Feodora Tanjaya'],
-//         ['classroom' => 'XII PPLG 1', 'name' => 'ALIF NURHIDAYAT'],
-//         ['classroom' => 'XII PPLG 1', 'name' => 'BAMBANG WIJAYA PRINARI'],
-//         ['classroom' => 'XII PPLG 1', 'name' => 'JONATHAN SAMUEL'],
-//         ['classroom' => 'XII PPLG 1', 'name' => 'Jibril Nasrullah'],
-
-//         // XII PPLG 2
-//         ['classroom' => 'XII PPLG 2', 'name' => 'BILLY IBRAHIM JOUAQIN'],
-//         ['classroom' => 'XII PPLG 2', 'name' => 'Valentino Setiawan'],
-//         ['classroom' => 'XII PPLG 2', 'name' => 'ARDENTA PRADA NIRVANA'],
-//         ['classroom' => 'XII PPLG 2', 'name' => 'SAMAHITA YUMNA ACINTYA'],
-//     ];
-
-//     $insertStmt = $pdo->prepare("INSERT INTO students (code, name, classroom) VALUES (?, ?, ?)");
-//     foreach ($studentsToSeed as $student) {
-//         $code = generateUniqueCode($pdo);
-//         $insertStmt->execute([$code, $student['name'], $student['classroom']]);
-//     }
-// }
-?>

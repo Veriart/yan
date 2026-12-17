@@ -32,6 +32,7 @@ if (isset($_POST['login'])) {
         $user = $stmt->fetch();
 
         if ($user && password_verify($passwordInput, $user['password'])) {
+            session_regenerate_id(true);
             $userRole = !empty($user['role']) ? $user['role'] : 'admin';
             $_SESSION['admin_logged'] = true;
             $_SESSION['user_id'] = $user['id'];

@@ -34,7 +34,7 @@ if (!empty($code)) {
         }
     }
 } elseif (!empty($to)) {
-    $guestName = htmlspecialchars(urldecode($to));
+    $guestName = substr(trim(urldecode($to)), 0, 120);
 }
 
 // Fetch all approved/submitted Kesan & Pesan (only visible ones)
@@ -1068,7 +1068,7 @@ $galleryItems = $galleryStmt ? $galleryStmt->fetchAll() : [];
 
                 <div>
                   <label class="block font-label-md text-[#F5F5F5] mb-2" for="whatsapp">Nomor WhatsApp</label>
-                  <input class="w-full bg-[#2C2C2C] border border-[#D4AF37]/30 rounded-xl px-4 py-3 text-[#F5F5F5] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors" id="whatsapp" name="whatsapp" placeholder="Contoh: 081234567890" type="tel" value="<?= htmlspecialchars($whatsapp ?? '') ?>" required />
+                  <input class="w-full bg-[#2C2C2C] border border-[#D4AF37]/30 rounded-xl px-4 py-3 text-[#F5F5F5] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] transition-colors" id="whatsapp" name="whatsapp" placeholder="Contoh: 081234567890" type="tel" maxlength="20" pattern="[0-9+\-\s\(\)]{8,20}" value="<?= htmlspecialchars($whatsapp ?? '') ?>" required />
                 </div>
 
                 <div>
@@ -1318,7 +1318,7 @@ $galleryItems = $galleryStmt ? $galleryStmt->fetchAll() : [];
         }
       });
 
-      let studentCode = "<?= htmlspecialchars($code) ?>";
+      let studentCode = <?= json_encode($code, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
       let isStudent = <?= $isStudent ? 'true' : 'false' ?>;
       let hasRsvp = <?= $hasRsvp ? 'true' : 'false' ?>;
 
@@ -1341,7 +1341,7 @@ $galleryItems = $galleryStmt ? $galleryStmt->fetchAll() : [];
         });
       }
 
-      if (studentCode && "<?= $rsvpStatus ?>" === "Attending") {
+      if (studentCode && <?= json_encode($rsvpStatus, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> === "Attending") {
         generateQRCode(studentCode);
       }
 

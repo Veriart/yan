@@ -31,6 +31,7 @@ if (isset($_POST['login'])) {
         $user = $stmt->fetch();
 
         if ($user && password_verify($passwordInput, $user['password'])) {
+            session_regenerate_id(true);
             $_SESSION['admin_logged'] = true;
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['username'] = $user['username'];
@@ -710,8 +711,12 @@ if ($isWaliKelas) {
     $companionNone = $pdo->query("SELECT COUNT(*) FROM students WHERE checked_in = 1 AND companion_type = 'none'")->fetchColumn();
 }
 
-$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://";
-$baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (($_SERVER['SERVER_PORT'] ?? null) == 443)
+    || (strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+$protocol = $isHttps ? "https://" : "http://";
+$scriptDir = rtrim(str_replace('\\', '/', dirname($_SERVER['PHP_SELF'])), '/');
+$baseUrl = $protocol . $_SERVER['HTTP_HOST'] . $scriptDir . '/';
 ?>
 <!doctype html>
 <html lang="id">
@@ -1188,7 +1193,8 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
                         Edit
                       </button>
                       <a href="admin.php?tab=galeri&action=delete_gallery&id=<?= intval($item['id']) ?>"
-                        onclick="return confirm('Hapus foto \'<?= htmlspecialchars(addslashes($item['title'])) ?>\' dari galeri?')"
+                        data-confirm="<?= htmlspecialchars("Hapus foto '" . $item['title'] . "' dari galeri?", ENT_QUOTES, 'UTF-8') ?>"
+                        onclick="return confirm(this.dataset.confirm)"
                         class="inline-flex items-center justify-center p-2 bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20 rounded-xl transition-all" title="Hapus Foto">
                         <span class="material-symbols-outlined text-sm">delete</span>
                       </a>
@@ -1338,7 +1344,8 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
                         <span class="material-symbols-outlined text-sm">edit</span> Edit Akun
                       </button>
                       <a href="admin.php?tab=walikelas&action=delete_walikelas&id=<?= $wk['id'] ?>"
-                        onclick="return confirm('Hapus akun wali kelas <?= htmlspecialchars(addslashes($wk['name'])) ?>?')"
+                        data-confirm="<?= htmlspecialchars('Hapus akun wali kelas ' . ($wk['name'] ?: $wk['username']) . '?', ENT_QUOTES, 'UTF-8') ?>"
+                        onclick="return confirm(this.dataset.confirm)"
                         class="inline-flex items-center justify-center px-3 py-2 bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20 rounded-xl transition-all" title="Hapus Akun">
                         <span class="material-symbols-outlined text-sm">delete</span>
                       </a>
@@ -1393,7 +1400,8 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
                             <span class="material-symbols-outlined text-sm mr-1">edit</span> Edit
                           </button>
                           <a href="admin.php?tab=walikelas&action=delete_walikelas&id=<?= $wk['id'] ?>"
-                            onclick="return confirm('Hapus akun wali kelas <?= htmlspecialchars(addslashes($wk['name'])) ?>?')"
+                            data-confirm="<?= htmlspecialchars('Hapus akun wali kelas ' . ($wk['name'] ?: $wk['username']) . '?', ENT_QUOTES, 'UTF-8') ?>"
+                            onclick="return confirm(this.dataset.confirm)"
                             class="inline-flex items-center justify-center p-1.5 bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20 rounded-lg transition-all" title="Hapus Akun">
                             <span class="material-symbols-outlined text-sm">delete</span>
                           </a>
@@ -1672,7 +1680,7 @@ TEXT;
 
                   <?php if (!empty($row['message'])): ?>
                     <div class="bg-[#181818]/80 border border-charcoal rounded-xl p-2.5 space-y-2">
-                      <div class="flex items-start gap-1.5 cursor-pointer" onclick="alert('Kesan & Pesan dari <?= htmlspecialchars(addslashes($row['name'])) ?>:\n\n<?= htmlspecialchars(addslashes($row['message'])) ?>')">
+                      <div class="flex items-start gap-1.5 cursor-pointer" data-name="<?= htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8') ?>" data-message="<?= htmlspecialchars($row['message'], ENT_QUOTES, 'UTF-8') ?>" onclick="showStudentMessage(this)">
                         <span class="material-symbols-outlined text-secondary text-xs shrink-0 mt-0.5">format_quote</span>
                         <p class="text-gray-300 text-xs italic line-clamp-2"><?= htmlspecialchars($row['message']) ?></p>
                       </div>
@@ -1693,7 +1701,7 @@ TEXT;
                       <span class="material-symbols-outlined text-sm">send</span>
                       <span>WhatsApp</span>
                     </a>
-                    <button onclick="copyToClipboard('<?= $row['_invite_link'] ?>', this)"
+                    <button data-link="<?= htmlspecialchars($row['_invite_link'], ENT_QUOTES, 'UTF-8') ?>" onclick="copyToClipboard(this.dataset.link, this)"
                       class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 bg-charcoal text-softWhite hover:bg-[#383838] border border-white/10 rounded-xl text-xs font-semibold transition-all">
                       <span class="material-symbols-outlined text-sm">content_copy</span>
                       <span>Salin Link</span>
@@ -1764,7 +1772,7 @@ TEXT;
                       <td class="py-3.5 px-4 max-w-[220px]">
                         <?php if (!empty($row['message'])): ?>
                           <div class="flex flex-col gap-1.5">
-                            <div class="cursor-pointer group flex items-start gap-1.5" title="<?= htmlspecialchars($row['message']) ?>" onclick="alert('Kesan & Pesan dari <?= htmlspecialchars(addslashes($row['name'])) ?>:\n\n<?= htmlspecialchars(addslashes($row['message'])) ?>')">
+                            <div class="cursor-pointer group flex items-start gap-1.5" title="<?= htmlspecialchars($row['message']) ?>" data-name="<?= htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8') ?>" data-message="<?= htmlspecialchars($row['message'], ENT_QUOTES, 'UTF-8') ?>" onclick="showStudentMessage(this)">
                               <span class="material-symbols-outlined text-secondary text-xs shrink-0 mt-0.5">format_quote</span>
                               <span class="text-gray-300 group-hover:text-secondary text-xs italic truncate transition-colors">
                                 <?= htmlspecialchars($row['message']) ?>
@@ -1799,7 +1807,7 @@ TEXT;
                         <a href="<?= $row['_wa_url'] ?>" target="_blank" class="inline-flex items-center justify-center w-8 h-8 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366] hover:text-black border border-[#25D366]/20 rounded-lg transition-all" title="Bagikan Undangan via WhatsApp">
                           <span class="material-symbols-outlined text-sm">send</span>
                         </a>
-                        <button onclick="copyToClipboard('<?= $row['_invite_link'] ?>', this)" class="inline-flex items-center justify-center w-8 h-8 bg-charcoal text-softWhite hover:bg-[#383838] border border-white/10 rounded-lg transition-all" title="Salin Link Undangan">
+                        <button data-link="<?= htmlspecialchars($row['_invite_link'], ENT_QUOTES, 'UTF-8') ?>" onclick="copyToClipboard(this.dataset.link, this)" class="inline-flex items-center justify-center w-8 h-8 bg-charcoal text-softWhite hover:bg-[#383838] border border-white/10 rounded-lg transition-all" title="Salin Link Undangan">
                           <span class="material-symbols-outlined text-sm">content_copy</span>
                         </button>
 
@@ -2067,6 +2075,13 @@ TEXT;
     </footer>
 
     <script>
+      function showStudentMessage(el) {
+        if (!el) return;
+        const name = el.dataset.name || '';
+        const msg = el.dataset.message || '';
+        alert('Kesan & Pesan dari ' + name + ':\n\n' + msg);
+      }
+
       function copyToClipboard(text, btn) {
         navigator.clipboard.writeText(text).then(() => {
           const origHtml = btn.innerHTML;
