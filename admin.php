@@ -110,6 +110,7 @@ endif;
 // LOGGED IN USER CONTEXT & ACTIONS
 // ==========================================
 
+$currentUserId = (int)($_SESSION['user_id'] ?? 0);
 $currentUser = $_SESSION['username'] ?? '';
 $currentName = $_SESSION['name'] ?? 'User';
 $currentRole = $_SESSION['role'] ?? 'admin';
@@ -193,6 +194,46 @@ $showKesanPesan = getSetting($pdo, 'show_kesan_pesan', '1');
 $eventStartDatetime = getSetting($pdo, 'event_start_datetime', '2026-12-22 08:00:00');
 $eventEndTime = getSetting($pdo, 'event_end_time', '12:00');
 $eventVenue = getSetting($pdo, 'event_venue', 'SMK Pariwisata Metland School');
+
+// ----------------------------------------------------
+// ACTIONS: ALL LOGGED IN USERS (OWN PASSWORD)
+// ----------------------------------------------------
+if (isset($_POST['update_own_password'])) {
+    $currentPassword = trim($_POST['current_password'] ?? '');
+    $newPassword = trim($_POST['new_password'] ?? '');
+    $confirmPassword = trim($_POST['confirm_password'] ?? '');
+
+    if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
+        $alert = 'Mohon lengkapi semua kolom password.';
+        $alertType = 'error';
+    } elseif (strlen($newPassword) < 6) {
+        $alert = 'Password baru minimal 6 karakter.';
+        $alertType = 'error';
+    } elseif ($newPassword !== $confirmPassword) {
+        $alert = 'Konfirmasi password baru tidak cocok.';
+        $alertType = 'error';
+    } else {
+        try {
+            $stmtUser = $pdo->prepare("SELECT id, username, password FROM users WHERE id = ?");
+            $stmtUser->execute([$currentUserId]);
+            $userRow = $stmtUser->fetch();
+
+            if (!$userRow || !password_verify($currentPassword, $userRow['password'])) {
+                $alert = 'Password saat ini tidak sesuai.';
+                $alertType = 'error';
+            } else {
+                $hashed = password_hash($newPassword, PASSWORD_DEFAULT);
+                $stmtUpd = $pdo->prepare("UPDATE users SET password = ? WHERE id = ?");
+                $stmtUpd->execute([$hashed, $currentUserId]);
+                $alert = 'Password akun Anda berhasil diperbarui.';
+                $alertType = 'success';
+            }
+        } catch (PDOException $e) {
+            $alert = 'Gagal memperbarui password: ' . $e->getMessage();
+            $alertType = 'error';
+        }
+    }
+}
 
 // ----------------------------------------------------
 // ACTIONS: ADMIN ONLY
@@ -518,6 +559,49 @@ if ($isAdmin) {
             }
         }
     }
+
+    // 8. Update/Reset Password Any User (Admin & Wali Kelas)
+    if (isset($_POST['update_user_password'])) {
+        $activeTab = 'pengaturan';
+        $targetUserId = intval($_POST['target_user_id'] ?? 0);
+        $currentPassword = trim($_POST['current_password'] ?? '');
+        $newPassword = trim($_POST['new_password'] ?? '');
+        $confirmPassword = trim($_POST['confirm_password'] ?? '');
+
+        if ($targetUserId <= 0) {
+            $alert = 'Akun user tidak ditemukan.';
+            $alertType = 'error';
+        } elseif (strlen($newPassword) < 6) {
+            $alert = 'Password baru minimal 6 karakter.';
+            $alertType = 'error';
+        } elseif ($newPassword !== $confirmPassword) {
+            $alert = 'Konfirmasi password baru tidak cocok.';
+            $alertType = 'error';
+        } else {
+            try {
+                $stmtTarget = $pdo->prepare("SELECT id, username, name, role, password FROM users WHERE id = ?");
+                $stmtTarget->execute([$targetUserId]);
+                $targetUser = $stmtTarget->fetch();
+
+                if (!$targetUser) {
+                    $alert = 'Akun user tidak ditemukan.';
+                    $alertType = 'error';
+                } elseif ((int)$targetUser['id'] === $currentUserId && ($currentPassword === '' || !password_verify($currentPassword, $targetUser['password']))) {
+                    $alert = 'Password saat ini tidak sesuai.';
+                    $alertType = 'error';
+                } else {
+                    $hashed = password_hash($newPassword, PASSWORD_DEFAULT);
+                    $stmtUpd = $pdo->prepare("UPDATE users SET password = ? WHERE id = ?");
+                    $stmtUpd->execute([$hashed, $targetUserId]);
+                    $alert = "Password untuk user '{$targetUser['username']}' berhasil diperbarui.";
+                    $alertType = 'success';
+                }
+            } catch (PDOException $e) {
+                $alert = 'Gagal memperbarui password user: ' . $e->getMessage();
+                $alertType = 'error';
+            }
+        }
+    }
 }
 
 // ----------------------------------------------------
@@ -533,9 +617,11 @@ $classes = $pdo->query("SELECT DISTINCT classroom FROM students ORDER BY classro
 
 $walikelasList = [];
 $galleryItems = [];
+$allUsersList = [];
 if ($isAdmin) {
     $walikelasList = $pdo->query("SELECT * FROM users WHERE role = 'walikelas' ORDER BY classroom ASC, name ASC")->fetchAll();
     $galleryItems = $pdo->query("SELECT * FROM gallery_items ORDER BY sort_order ASC, id DESC")->fetchAll();
+    $allUsersList = $pdo->query("SELECT id, username, name, role, classroom, created_at FROM users ORDER BY CASE WHEN role = 'admin' THEN 0 ELSE 1 END, username ASC")->fetchAll();
 }
 
 $search = trim($_GET['search'] ?? '');
@@ -692,11 +778,20 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
             <span class="hidden sm:inline">Lihat Undangan</span>
           </a>
           <?php if ($isAdmin): ?>
+            <a href="admin.php?tab=pengaturan#user-password-section" title="Kelola Password User" class="hidden sm:flex items-center justify-center gap-1.5 text-xs font-semibold bg-charcoal hover:bg-[#383838] text-softWhite border border-white/10 px-3 py-2 rounded-xl transition-all whitespace-nowrap">
+              <span class="material-symbols-outlined text-sm text-secondary">key</span>
+              <span>Password</span>
+            </a>
             <a href="checkin.php" class="text-xs font-semibold bg-secondary text-primary px-3 py-2 rounded-xl hover:bg-[#E5C76B] transition-colors flex items-center gap-1.5 shadow-md whitespace-nowrap">
               <span class="material-symbols-outlined text-sm">qr_code_scanner</span>
               <span class="sm:hidden">Scanner</span>
               <span class="hidden sm:inline">Buka Scanner</span>
             </a>
+          <?php else: ?>
+            <button type="button" onclick="openOwnPasswordModal()" title="Ganti Password" class="hidden sm:flex items-center justify-center gap-1.5 text-xs font-semibold bg-charcoal hover:bg-[#383838] text-softWhite border border-white/10 px-3 py-2 rounded-xl transition-all whitespace-nowrap">
+              <span class="material-symbols-outlined text-sm text-secondary">key</span>
+              <span>Ganti Password</span>
+            </button>
           <?php endif; ?>
           <a href="admin.php?action=logout" title="Logout" class="text-xs font-semibold text-red-400 hover:text-red-300 bg-red-500/10 border border-red-500/20 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl transition-all flex items-center justify-center gap-1">
             <span class="material-symbols-outlined text-base sm:text-sm">logout</span>
@@ -734,6 +829,10 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
               <span class="material-symbols-outlined text-sm text-secondary">share</span>
               Lihat &amp; Share Link Siswa
             </a>
+            <button type="button" onclick="openOwnPasswordModal()" class="bg-secondary/15 hover:bg-secondary text-secondary hover:text-primary border border-secondary/35 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all">
+              <span class="material-symbols-outlined text-sm">key</span>
+              Ganti Password
+            </button>
           </div>
         </div>
       <?php endif; ?>
@@ -864,6 +963,122 @@ $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']);
             <div class="mt-4 flex items-center gap-2 text-xs <?= $showKesanPesan == '1' ? 'text-[#25D366]' : 'text-gray-400' ?>">
               <span class="w-2 h-2 rounded-full <?= $showKesanPesan == '1' ? 'bg-[#25D366] animate-pulse' : 'bg-gray-600' ?>"></span>
               <?= $showKesanPesan == '1' ? 'Section Kesan &amp; Pesan sedang <strong>ditampilkan</strong> kepada tamu.' : 'Section Kesan &amp; Pesan sedang <strong>disembunyikan</strong> dari tamu.' ?>
+            </div>
+          </div>
+
+          <!-- User Password Management Card -->
+          <div id="user-password-section" class="bg-[#181818] border border-secondary/20 rounded-3xl p-4 sm:p-6 shadow-xl space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-charcoal pb-3">
+              <div>
+                <h3 class="font-display font-semibold text-base sm:text-lg text-softWhite flex items-center gap-2">
+                  <span class="material-symbols-outlined text-secondary">lock_reset</span>
+                  Manajemen Password User
+                </h3>
+                <p class="text-xs text-gray-400 mt-1">Ubah password akun Administrator maupun akun Wali Kelas yang terdaftar.</p>
+              </div>
+              <span class="text-xs text-gray-400 self-start sm:self-center shrink-0">Total: <strong class="text-softWhite"><?= count($allUsersList) ?></strong> Akun</span>
+            </div>
+
+            <!-- Mobile Card View (All Users) -->
+            <div class="md:hidden space-y-3">
+              <?php if (empty($allUsersList)): ?>
+                <div class="text-center py-8 text-gray-500 text-xs italic border border-charcoal rounded-2xl bg-[#0B0B0B]/50 px-4">
+                  Belum ada akun user terdaftar.
+                </div>
+              <?php else: ?>
+                <?php foreach ($allUsersList as $u): ?>
+                  <?php
+                    $isAdminUser = (($u['role'] ?? 'admin') === 'admin');
+                    $isOwnAccount = ((int)$u['id'] === $currentUserId);
+                  ?>
+                  <div class="bg-[#0B0B0B]/75 border border-charcoal rounded-2xl p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="font-semibold text-softWhite text-sm truncate"><?= htmlspecialchars($u['name'] ?: $u['username']) ?></span>
+                          <?php if ($isOwnAccount): ?>
+                            <span class="text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">Akun Anda</span>
+                          <?php endif; ?>
+                        </div>
+                        <p class="text-[11px] font-mono text-gray-400 mt-0.5 truncate">@<?= htmlspecialchars($u['username']) ?></p>
+                      </div>
+                      <span class="shrink-0 text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full font-bold <?= $isAdminUser ? 'bg-secondary/15 text-secondary border border-secondary/35' : 'bg-blue-500/15 text-blue-400 border border-blue-500/35' ?>">
+                        <?= $isAdminUser ? 'Administrator' : 'Wali Kelas' ?>
+                      </span>
+                    </div>
+
+                    <div class="text-xs text-gray-400 bg-[#181818] border border-charcoal rounded-xl px-3 py-2">
+                      Kelas: <span class="text-softWhite font-medium"><?= htmlspecialchars(!empty($u['classroom']) ? $u['classroom'] : 'Semua Kelas / Admin') ?></span>
+                    </div>
+
+                    <button type="button" onclick="openEditUserPasswordModal(<?= htmlspecialchars(json_encode($u)) ?>)"
+                      class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-secondary/15 text-secondary hover:bg-secondary hover:text-primary border border-secondary/30 rounded-xl text-xs font-semibold transition-all">
+                      <span class="material-symbols-outlined text-sm">key</span>
+                      Edit Password
+                    </button>
+                  </div>
+                <?php endforeach; ?>
+              <?php endif; ?>
+            </div>
+
+            <!-- Desktop Table View (All Users) -->
+            <div class="hidden md:block overflow-x-auto custom-scrollbar border border-charcoal rounded-2xl">
+              <table class="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                  <tr class="bg-[#0B0B0B] text-[10px] text-gray-400 font-semibold uppercase tracking-wider border-b border-charcoal">
+                    <th class="py-3 px-4 w-12 text-center">No</th>
+                    <th class="py-3 px-4">Nama User</th>
+                    <th class="py-3 px-4 w-40">Username</th>
+                    <th class="py-3 px-4 w-36">Role</th>
+                    <th class="py-3 px-4 w-44">Kelas</th>
+                    <th class="py-3 px-4 w-40 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-charcoal text-xs">
+                  <?php if (empty($allUsersList)): ?>
+                    <tr>
+                      <td colspan="6" class="text-center py-10 text-gray-500 italic">
+                        Belum ada akun user terdaftar.
+                      </td>
+                    </tr>
+                  <?php else: ?>
+                    <?php $userNo = 1; foreach ($allUsersList as $u): ?>
+                      <?php
+                        $isAdminUser = (($u['role'] ?? 'admin') === 'admin');
+                        $isOwnAccount = ((int)$u['id'] === $currentUserId);
+                      ?>
+                      <tr class="hover:bg-charcoal/50 transition-colors">
+                        <td class="py-3.5 px-4 text-center text-gray-500 font-mono"><?= $userNo++ ?></td>
+                        <td class="py-3.5 px-4 font-semibold text-softWhite">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="material-symbols-outlined text-secondary text-base"><?= $isAdminUser ? 'admin_panel_settings' : 'school' ?></span>
+                            <span><?= htmlspecialchars($u['name'] ?: $u['username']) ?></span>
+                            <?php if ($isOwnAccount): ?>
+                              <span class="text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">Akun Anda</span>
+                            <?php endif; ?>
+                          </div>
+                        </td>
+                        <td class="py-3.5 px-4 font-mono text-gray-300"><?= htmlspecialchars($u['username']) ?></td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                          <span class="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full font-bold <?= $isAdminUser ? 'bg-secondary/15 text-secondary border border-secondary/35' : 'bg-blue-500/15 text-blue-400 border border-blue-500/35' ?>">
+                            <?= $isAdminUser ? 'Administrator' : 'Wali Kelas' ?>
+                          </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-gray-300">
+                          <?= htmlspecialchars(!empty($u['classroom']) ? $u['classroom'] : 'Semua Kelas / Admin') ?>
+                        </td>
+                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                          <button type="button" onclick="openEditUserPasswordModal(<?= htmlspecialchars(json_encode($u)) ?>)"
+                            class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-secondary/15 text-secondary hover:bg-secondary hover:text-primary border border-secondary/30 rounded-lg text-xxs font-semibold transition-all">
+                            <span class="material-symbols-outlined text-sm">key</span>
+                            Edit Password
+                          </button>
+                        </td>
+                      </tr>
+                    <?php endforeach; ?>
+                  <?php endif; ?>
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -1715,6 +1930,136 @@ TEXT;
           </form>
         </div>
       </div>
+
+      <!-- Modal Edit Password User (Admin Only) -->
+      <div id="edit-user-password-modal" class="fixed inset-0 bg-[#0B0B0B]/85 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-[#181818] border border-secondary/25 rounded-3xl max-w-md w-full p-5 sm:p-6 max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl relative">
+          <button type="button" onclick="closeEditUserPasswordModal()" class="absolute top-5 right-5 text-gray-400 hover:text-softWhite">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+
+          <h3 class="font-display font-bold text-lg text-softWhite mb-1 flex items-center gap-2">
+            <span class="material-symbols-outlined text-secondary">key</span>
+            Edit Password User
+          </h3>
+          <p class="text-xs text-gray-400 mb-4">Atur password baru untuk akun yang dipilih.</p>
+
+          <div class="bg-[#0B0B0B] border border-charcoal rounded-2xl p-3.5 mb-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p id="ep-user-name" class="text-sm font-semibold text-softWhite truncate">-</p>
+              <p id="ep-user-username" class="text-[11px] font-mono text-gray-400 truncate">@-</p>
+            </div>
+            <span id="ep-user-role" class="shrink-0 text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full font-bold bg-secondary/15 text-secondary border border-secondary/35">Role</span>
+          </div>
+
+          <form action="admin.php?tab=pengaturan" method="POST" class="space-y-4">
+            <input type="hidden" name="target_user_id" id="ep-user-id" />
+
+            <div id="ep-current-password-group" class="hidden">
+              <label class="block text-gray-400 text-xxs uppercase tracking-wider mb-1">Password Saat Ini *</label>
+              <div class="relative">
+                <input type="password" name="current_password" id="ep-current-password" placeholder="Masukkan password saat ini..."
+                  class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-3 py-2 pr-10 text-softWhite text-xs focus:border-secondary outline-none" />
+                <button type="button" onclick="togglePasswordVisibility('ep-current-password', this)" class="absolute inset-y-0 right-2.5 flex items-center text-gray-400 hover:text-secondary">
+                  <span class="material-symbols-outlined text-base">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-gray-400 text-xxs uppercase tracking-wider mb-1">Password Baru (Min. 6 Karakter) *</label>
+              <div class="relative">
+                <input type="password" name="new_password" id="ep-new-password" required minlength="6" placeholder="Masukkan password baru..."
+                  class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-3 py-2 pr-10 text-softWhite text-xs focus:border-secondary outline-none" />
+                <button type="button" onclick="togglePasswordVisibility('ep-new-password', this)" class="absolute inset-y-0 right-2.5 flex items-center text-gray-400 hover:text-secondary">
+                  <span class="material-symbols-outlined text-base">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-gray-400 text-xxs uppercase tracking-wider mb-1">Konfirmasi Password Baru *</label>
+              <div class="relative">
+                <input type="password" name="confirm_password" id="ep-confirm-password" required minlength="6" placeholder="Ulangi password baru..."
+                  class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-3 py-2 pr-10 text-softWhite text-xs focus:border-secondary outline-none" />
+                <button type="button" onclick="togglePasswordVisibility('ep-confirm-password', this)" class="absolute inset-y-0 right-2.5 flex items-center text-gray-400 hover:text-secondary">
+                  <span class="material-symbols-outlined text-base">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+              <button type="button" onclick="closeEditUserPasswordModal()" class="flex-1 bg-charcoal border border-white/10 text-softWhite font-semibold py-2.5 rounded-xl text-xs hover:bg-[#383838] transition-colors">
+                Batal
+              </button>
+              <button type="submit" name="update_user_password" class="flex-1 bg-secondary text-primary font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider hover:bg-[#E5C76B] transition-colors">
+                Simpan Password
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    <?php endif; ?>
+
+    <!-- Modal Ganti Password Sendiri (Wali Kelas Only) -->
+    <?php if ($isWaliKelas): ?>
+      <div id="own-password-modal" class="fixed inset-0 bg-[#0B0B0B]/85 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-[#181818] border border-secondary/25 rounded-3xl max-w-md w-full p-5 sm:p-6 max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl relative">
+          <button type="button" onclick="closeOwnPasswordModal()" class="absolute top-5 right-5 text-gray-400 hover:text-softWhite">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+
+          <h3 class="font-display font-bold text-lg text-softWhite mb-1 flex items-center gap-2">
+            <span class="material-symbols-outlined text-secondary">key</span>
+            Ganti Password Akun
+          </h3>
+          <p class="text-xs text-gray-400 mb-4">Masukkan password saat ini dan password baru minimal 6 karakter.</p>
+
+          <form action="admin.php" method="POST" class="space-y-4">
+            <div>
+              <label class="block text-gray-400 text-xxs uppercase tracking-wider mb-1">Password Saat Ini *</label>
+              <div class="relative">
+                <input type="password" name="current_password" id="own-current-password" required placeholder="Masukkan password saat ini..."
+                  class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-3 py-2 pr-10 text-softWhite text-xs focus:border-secondary outline-none" />
+                <button type="button" onclick="togglePasswordVisibility('own-current-password', this)" class="absolute inset-y-0 right-2.5 flex items-center text-gray-400 hover:text-secondary">
+                  <span class="material-symbols-outlined text-base">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-gray-400 text-xxs uppercase tracking-wider mb-1">Password Baru (Min. 6 Karakter) *</label>
+              <div class="relative">
+                <input type="password" name="new_password" id="own-new-password" required minlength="6" placeholder="Masukkan password baru..."
+                  class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-3 py-2 pr-10 text-softWhite text-xs focus:border-secondary outline-none" />
+                <button type="button" onclick="togglePasswordVisibility('own-new-password', this)" class="absolute inset-y-0 right-2.5 flex items-center text-gray-400 hover:text-secondary">
+                  <span class="material-symbols-outlined text-base">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-gray-400 text-xxs uppercase tracking-wider mb-1">Konfirmasi Password Baru *</label>
+              <div class="relative">
+                <input type="password" name="confirm_password" id="own-confirm-password" required minlength="6" placeholder="Ulangi password baru..."
+                  class="w-full bg-[#2C2C2C] border border-secondary/25 rounded-xl px-3 py-2 pr-10 text-softWhite text-xs focus:border-secondary outline-none" />
+                <button type="button" onclick="togglePasswordVisibility('own-confirm-password', this)" class="absolute inset-y-0 right-2.5 flex items-center text-gray-400 hover:text-secondary">
+                  <span class="material-symbols-outlined text-base">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+              <button type="button" onclick="closeOwnPasswordModal()" class="flex-1 bg-charcoal border border-white/10 text-softWhite font-semibold py-2.5 rounded-xl text-xs hover:bg-[#383838] transition-colors">
+                Batal
+              </button>
+              <button type="submit" name="update_own_password" class="flex-1 bg-secondary text-primary font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider hover:bg-[#E5C76B] transition-colors">
+                Simpan Password
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
     <?php endif; ?>
 
     <footer class="bg-[#0B0B0B] py-6 border-t border-charcoal text-center text-[10px] tracking-widest text-gray-500 uppercase">
@@ -1777,6 +2122,83 @@ TEXT;
         const modal = document.getElementById('edit-gallery-modal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+      }
+
+      const CURRENT_USER_ID = <?= $currentUserId ?>;
+
+      function togglePasswordVisibility(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (!input || !btn) return;
+        const icon = btn.querySelector('.material-symbols-outlined');
+        if (input.type === 'password') {
+          input.type = 'text';
+          if (icon) icon.textContent = 'visibility_off';
+        } else {
+          input.type = 'password';
+          if (icon) icon.textContent = 'visibility';
+        }
+      }
+
+      function resetPasswordInputState(ids) {
+        ids.forEach((id) => {
+          const input = document.getElementById(id);
+          if (!input) return;
+          input.value = '';
+          input.type = 'password';
+          const btn = input.parentElement ? input.parentElement.querySelector('button .material-symbols-outlined') : null;
+          if (btn) btn.textContent = 'visibility';
+        });
+      }
+
+      function openEditUserPasswordModal(userData) {
+        document.getElementById('ep-user-id').value = userData.id;
+        document.getElementById('ep-user-name').textContent = userData.name || userData.username || '-';
+        document.getElementById('ep-user-username').textContent = '@' + (userData.username || '-');
+
+        const roleBadge = document.getElementById('ep-user-role');
+        const isAdminRole = (userData.role || 'admin') === 'admin';
+        roleBadge.textContent = isAdminRole ? 'Administrator' : 'Wali Kelas';
+        roleBadge.className = isAdminRole
+          ? 'shrink-0 text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full font-bold bg-secondary/15 text-secondary border border-secondary/35'
+          : 'shrink-0 text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full font-bold bg-blue-500/15 text-blue-400 border border-blue-500/35';
+
+        resetPasswordInputState(['ep-current-password', 'ep-new-password', 'ep-confirm-password']);
+
+        const currentPwGroup = document.getElementById('ep-current-password-group');
+        const currentPwInput = document.getElementById('ep-current-password');
+        if (Number(userData.id) === Number(CURRENT_USER_ID)) {
+          currentPwGroup.classList.remove('hidden');
+          currentPwInput.required = true;
+        } else {
+          currentPwGroup.classList.add('hidden');
+          currentPwInput.required = false;
+        }
+
+        const modal = document.getElementById('edit-user-password-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeEditUserPasswordModal() {
+        const modal = document.getElementById('edit-user-password-modal');
+        if (!modal) return;
+        modal.classList.remove('flex');
+        modal.classList.add('hidden');
+      }
+
+      function openOwnPasswordModal() {
+        resetPasswordInputState(['own-current-password', 'own-new-password', 'own-confirm-password']);
+        const modal = document.getElementById('own-password-modal');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeOwnPasswordModal() {
+        const modal = document.getElementById('own-password-modal');
+        if (!modal) return;
+        modal.classList.remove('flex');
+        modal.classList.add('hidden');
       }
 
       function closeEditGalleryModal() {
